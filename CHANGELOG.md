@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.2
+
+- Discord voice: в генерируемый конфиг автоматически добавляется UDP-профиль
+  `--filter-udp=19294-19344,50000-50100 --filter-l7=discord,stun` с
+  `--dpi-desync-fake-discord` / `--dpi-desync-fake-stun` на базе
+  `ACTIVE_DISCORD_UDP.bin`.
+- `NFQWS_PORTS_UDP` теперь пишется в `generated.conf` и автоматически
+  расширяется голосовыми портами Discord. Это исправляет ошибку
+  «маршрут не установлен» при подключении к голосовому каналу.
+
 ## v1.0.1
 
 - QUIC/UDP: при сборке конфигурации в UDP/443-профили автоматически
