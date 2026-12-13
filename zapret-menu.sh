@@ -18,6 +18,7 @@ BLACKLIST="$MENU_DIR/blacklist.txt"
 BLACKLIST_ACTIVE="$MENU_DIR/blacklist.active.txt"
 GROUPS_FILE="$MENU_DIR/groups.tsv"
 GROUPS_DIR="$MENU_DIR/groups"
+GROUPS_SRC_DIR="$PROJECT_DIR/groups"
 GROUPS_ORDER="$MENU_DIR/groups-order.txt"
 LISTS_DIR="$MENU_DIR/lists"
 BACKUP_DIR="$MENU_DIR/backups"
@@ -197,6 +198,7 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 ensure_layout() {
+    local groups_new=0
     if [[ "$PROJECT_DIR" == *[[:space:]]* ]]; then
         die "Путь проекта содержит пробелы. Перенесите проект в путь без пробелов."
     fi
@@ -232,7 +234,9 @@ EOF
     fi
     if [[ ! -f "$GROUPS_FILE" ]]; then
         printf '#id\tname\tmode\tenabled\tapplied\tstrategy\tupdated\n' >"$GROUPS_FILE"
+        groups_new=1
     fi
+    [[ "$groups_new" == "1" ]] && seed_groups
     : >>"$GROUPS_ORDER"
     : >>"$BLACKLIST"
     chmod +x "$INIT_SCRIPT" "$BLOCKCHECK" 2>/dev/null || true
@@ -732,6 +736,19 @@ group_slug() {
         n=$((n + 1))
     done
     printf '%s' "$s"
+}
+
+seed_groups() {
+    local defaults="$GROUPS_SRC_DIR/defaults.tsv" id name mode enabled src
+    [[ -f "$defaults" ]] || return 0
+    while IFS=$'\t' read -r id name mode enabled; do
+        [[ "$id" == \#* || -z "$id" ]] && continue
+        src="$GROUPS_SRC_DIR/$id.txt"
+        [[ -f "$src" ]] || continue
+        sanitize_domains_to_file "$src" "$GROUPS_DIR/$id.txt" >/dev/null 2>&1 || continue
+        printf '%s\t%s\t%s\t%s\t0\t-\t%s\n' "$id" "$name" "$mode" "${enabled:-0}" \
+            "$(date '+%Y-%m-%dT%H:%M:%S')" >>"$GROUPS_FILE"
+    done <"$defaults"
 }
 
 ensure_group_order() {

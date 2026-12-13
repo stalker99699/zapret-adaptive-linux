@@ -1,0 +1,10 @@
+api.modrinth.com
+blog.modrinth.com
+cdn.modrinth.com
+docs.modrinth.com
+fonts.modrinth.com
+images.modrinth.com
+mclo.gs
+modrinth.com
+staging.modrinth.com
+www.modrinth.com
