@@ -1,5 +1,5 @@
 # zapret-adaptive-linux
-> 🤖 Этот проект на 100% сгенерирован с помощью ИИ. Простите меня. / 🤖 This project is 100% AI-generated. Forgive me.
+> 🤖 Этот проект на 5.8% сгенерирован с помощью ИИ (столько новых строк относительно оригинала). Простите меня. / 🤖 This project is 5.8% AI-generated (that's how many new lines it has compared to the original). Forgive me.
 
 **Каждый домен работает на своей стратегии — одна стратегия не мешает другой.**
 
