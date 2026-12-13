@@ -908,6 +908,32 @@ split_profiles() {
     fi
 }
 
+find_fake_quic_file() {
+    local f
+    for f in \
+        "$FLOWSEAL_DIR/bin/quic_initial_www_google_com.bin" \
+        "$CUSTOM_DIR/bin/quic_initial_www_google_com.bin"
+    do
+        [[ -r "$f" ]] && { printf '%s' "$f"; return 0; }
+    done
+    return 1
+}
+
+add_fake_quic_to_profile() {
+    local profile="$1" ports fake
+    [[ "$profile" == *"--filter-udp="* ]] || { printf '%s' "$profile"; return 0; }
+    [[ "$profile" == *"--dpi-desync-fake-quic="* ]] && { printf '%s' "$profile"; return 0; }
+    [[ "$profile" == *"--dpi-desync=fake"* || "$profile" == *"--dpi-desync=fakeknown"* ]] || {
+        printf '%s' "$profile"
+        return 0
+    }
+    ports="${profile#*--filter-udp=}"
+    ports="${ports%% *}"
+    [[ ",$ports," == *,443,* ]] || { printf '%s' "$profile"; return 0; }
+    fake="$(find_fake_quic_file)" || { printf '%s' "$profile"; return 0; }
+    printf '%s --dpi-desync-fake-quic=%s' "$profile" "$fake"
+}
+
 build_generated_opt() {
     local -a profiles=()
     local id list tcp udp filter profile fallback section
@@ -933,6 +959,7 @@ build_generated_opt() {
             [[ "$udp" == *"--filter-udp="* ]] || filter="--filter-udp=$base_udp"
             profile="$filter --hostlist=$list $udp"
             [[ -n "$filter" ]] || profile="${profile# }"
+            profile="$(add_fake_quic_to_profile "$profile")"
             profiles+=("$(add_exclude_to_profile "$profile")")
         fi
     done
@@ -940,7 +967,7 @@ build_generated_opt() {
     if [[ -n "$fallback" ]]; then
         while IFS= read -r section; do
             [[ -n "${section//[[:space:]]/}" ]] || continue
-            profiles+=("$(add_exclude_to_profile "$section")")
+            profiles+=("$(add_exclude_to_profile "$(add_fake_quic_to_profile "$section")")")
         done < <(split_profiles "$fallback")
     fi
     local out="" i

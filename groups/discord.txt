@@ -1,6 +1,8 @@
+cdn.discordapp.com
 discordactivities.com
 discord.app
 discordapp.com
+discordapp.net
 discord-attachments-uploads-prd.storage.googleapis.com
 discordcdn.com
 discord.co
@@ -12,6 +14,9 @@ discord.gift
 discord.gifts
 discord.media
 discordmerch.com
+images-ext-1.discordapp.net
+images-ext-2.discordapp.net
+media.discordapp.net
 discord.new
 discordpartygames.com
 discordsays.com
